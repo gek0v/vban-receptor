@@ -33,9 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - 64-band logarithmic FFT Spectrum Analyzer calibrated from $8\text{ Hz}$ (sub-bass) to $22\text{ kHz}$ (treble) with sub-bass linear interpolation.
   - Real-time buffer fill level gauge, RFC 3550 network jitter meter, and packet loss counters.
 - **Testing & Verification**:
-  - Standalone C++ test runner with CTest integration.
-  - Comprehensive 84-case automated Python End-to-End verification suite across 4 tiers (Feature Coverage, Boundaries & Corners, Cross-Feature Combinations, Real-World Scenarios).
-  - Android JVM unit tests for network discovery and packet ingestion.
+  - Automated C++ native test suite (`native_tests`) with CMake/CTest integration covering VBAN protocol parsing, audio conversion, SPSC ring buffer, drift resampling, FFT analysis, packet reordering, UDP reception, and stress scenarios.
+  - Android JVM unit tests (`testDebugUnitTest`) covering network discovery, latency profiles, telemetry, and UI state/components.
 - **Open Source Preparation**:
   - MIT License with VBAN® protocol trademark notice.
   - CI/CD workflow with GitHub Actions.

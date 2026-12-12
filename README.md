@@ -141,7 +141,6 @@ For comprehensive engineering details, mathematical equations, and thread synchr
 - **Android SDK Platform 34**
 - **Android NDK**: version `26.1.10909125`
 - **CMake**: version `3.22.1` or higher
-- **Python 3.10+** (for running the end-to-end verification suite)
 
 ### Clone the Repository
 ```bash

@@ -37,20 +37,17 @@ We welcome pull requests for bug fixes, performance optimizations, and new featu
 2. **Coding Standards**:
    - **Kotlin / Compose**: Follow the official Android Kotlin style guide. Maintain Compose immutable state practices and avoid unnecessary recompositions.
    - **C++20**: Follow modern C++20 conventions. **Strict Real-Time Rule**: Never allocate memory (`malloc`, `new`, STL containers that resize), acquire blocking mutexes, or make OS system calls inside the real-time audio callback (`onAudioReady`) or SPSC ring buffer operations.
-   - **Python**: Follow PEP 8 for test scripts and simulation fixtures.
 3. **Commit Messages**: Use [Conventional Commits](https://www.conventionalcommits.org/) (e.g., `feat: ...`, `fix: ...`, `docs: ...`, `perf: ...`, `test: ...`).
-4. **Verification**: All PRs must pass the test suite:
+4. **Verification**: All PRs must pass the CI test and build checks:
    ```bash
-   # 1. Native C++ tests
-   cmake -B build_native_test -S native_tests
+   # 1. Native C++ tests (native_tests via CMake / CTest)
+   cmake -B build_native_test -S native_tests -DCMAKE_BUILD_TYPE=Release
    cmake --build build_native_test --config Release
    ctest --test-dir build_native_test -C Release --output-on-failure
 
-   # 2. Python E2E verification suite (84 tests)
-   python e2e_tests/run_tests.py
-
-   # 3. Android JVM Unit Tests & Build
-   ./gradlew testDebugUnitTest assembleDebug
+   # 2. Android JVM Unit Tests & Debug APK Build (JDK 17, Android NDK r26b)
+   ./gradlew testDebugUnitTest
+   ./gradlew assembleDebug
    ```
 
 ---
@@ -59,9 +56,8 @@ We welcome pull requests for bug fixes, performance optimizations, and new featu
 
 1. **Prerequisites**:
    - JDK 17 (Eclipse Adoptium or OpenJDK).
-   - Android Studio Iguana+ with Android SDK 34 and NDK `26.1.10909125`.
+   - Android Studio Iguana+ with Android SDK 34 and NDK r26b (`26.1.10909125`).
    - CMake 3.22.1+.
-   - Python 3.10+.
 2. **Importing into Android Studio**:
    - Open Android Studio -> Open -> Select `vban-receptor` folder.
    - Wait for Gradle sync to complete. Prefab will automatically download and link Google Oboe 1.9.0.
