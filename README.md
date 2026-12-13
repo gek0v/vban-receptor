@@ -141,7 +141,6 @@ For comprehensive engineering details, mathematical equations, and thread synchr
 - **Android SDK Platform 34**
 - **Android NDK**: version `26.1.10909125`
 - **CMake**: version `3.22.1` or higher
-- **Python 3.10+** (for running the end-to-end verification suite)
 
 ### Clone the Repository
 ```bash
@@ -169,9 +168,6 @@ The compiled APK will be generated at:
 cmake -B build_native_test -S native_tests
 cmake --build build_native_test --config Release
 ctest --test-dir build_native_test -C Release --output-on-failure
-
-# Run Python End-to-End verification suite (84 test cases across 4 tiers)
-python e2e_tests/run_tests.py
 ```
 
 ---
