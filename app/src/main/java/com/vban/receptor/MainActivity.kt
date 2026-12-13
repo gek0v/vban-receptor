@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
         if (!isGranted) {
             Toast.makeText(
                 this,
-                "Notification permission required for background audio streaming.",
+                getString(R.string.notification_permission_required),
                 Toast.LENGTH_LONG
             ).show()
         }

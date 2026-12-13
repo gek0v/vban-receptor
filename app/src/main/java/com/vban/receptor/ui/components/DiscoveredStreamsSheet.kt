@@ -50,10 +50,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vban.receptor.R
 import com.vban.receptor.network.DiscoveredStream
 import com.vban.receptor.ui.theme.CyanAccent
 import com.vban.receptor.ui.theme.EmeraldGreen
@@ -189,17 +191,20 @@ private fun DiscoveredStreamsHeader(
 
             Column {
                 Text(
-                    text = "Flujos VBAN Detectados",
+                    text = stringResource(R.string.discovered_streams_sheet_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = OnSurfaceLight
                 )
                 Text(
                     text = if (isScanning) {
-                        if (streamCount == 1) "1 flujo activo en puerto 6980"
-                        else "$streamCount flujos activos en puerto 6980"
+                        if (streamCount == 1) {
+                            stringResource(R.string.discovered_streams_active_one)
+                        } else {
+                            stringResource(R.string.discovered_streams_active_many, streamCount)
+                        }
                     } else {
-                        "Descubrimiento pausado"
+                        stringResource(R.string.discovery_paused)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = OnSurfaceMuted
@@ -210,7 +215,7 @@ private fun DiscoveredStreamsHeader(
         IconButton(onClick = onDismiss) {
             Icon(
                 imageVector = Icons.Default.Close,
-                contentDescription = "Cerrar",
+                contentDescription = stringResource(R.string.action_close_cd),
                 tint = OnSurfaceMuted
             )
         }
@@ -281,10 +286,10 @@ fun DiscoveredStreamCard(
                 }
 
                 // Audio format badge (e.g. '96 kHz | 24-bit | Stereo')
-                AudioFormatBadge(badgeText = stream.formatBadge)
+                AudioFormatBadge(badgeText = stream.localizedFormatBadge())
             }
 
-            // Bottom Row: Status Indicator & 'Conectar' Button
+            // Bottom Row: Status Indicator & 'Connect' Button
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -301,7 +306,7 @@ fun DiscoveredStreamCard(
                             .background(EmeraldGreen, shape = CircleShape)
                     )
                     Text(
-                        text = "Activo",
+                        text = stringResource(R.string.stream_status_active),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = EmeraldGreen
@@ -325,7 +330,7 @@ fun DiscoveredStreamCard(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Conectar",
+                        text = stringResource(R.string.action_connect),
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.5.sp
                     )
@@ -452,7 +457,9 @@ fun EmptyScanningState(
         Spacer(modifier = Modifier.height(20.dp))
 
         Text(
-            text = if (isScanning) "Buscando flujos VBAN..." else "Descubrimiento en espera",
+            text = stringResource(
+                if (isScanning) R.string.searching_vban_streams else R.string.discovery_standby
+            ),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             color = OnSurfaceLight
@@ -461,15 +468,25 @@ fun EmptyScanningState(
         Spacer(modifier = Modifier.height(6.dp))
 
         Text(
-            text = if (isScanning) {
-                "Escuchando paquetes UDP en el puerto 6980.\nAsegúrate de que el transmisor VBAN esté emitiendo."
-            } else {
-                "Inicia el receptor o activa la búsqueda de red."
-            },
+            text = stringResource(
+                if (isScanning) R.string.discovery_listening_hint else R.string.discovery_start_hint
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = OnSurfaceMuted,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = Modifier.padding(horizontal = 24.dp)
         )
     }
+}
+
+/**
+ * Formats a localized stream format badge string (e.g. "96 kHz | 24-bit | Stereo").
+ */
+@Composable
+fun DiscoveredStream.localizedFormatBadge(): String {
+    val channelDesc = when (channelCount) {
+        1, 2, 4, 6, 8 -> stringResource(channelDescriptionResId)
+        else -> stringResource(channelDescriptionResId, channelCount)
+    }
+    return "$formattedSampleRate | $bitDepth-bit | $channelDesc"
 }

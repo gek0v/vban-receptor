@@ -14,6 +14,7 @@ import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import com.vban.receptor.R
 import com.vban.receptor.native.NativeTelemetry
 import com.vban.receptor.native.NativeVbanEngine
 import kotlinx.coroutines.CoroutineScope
@@ -179,9 +180,9 @@ class VbanPlaybackService : Service() {
 
         // 1. Promote to Foreground IMMEDIATELY
         promoteToForeground(
-            title = "VBAN Receptor",
-            content = "Connecting to $currentListenIp:$currentPort...",
-            subText = "Starting"
+            title = getString(R.string.app_name),
+            content = getString(R.string.notification_connecting, currentListenIp, currentPort),
+            subText = getString(R.string.notification_subtext_starting)
         )
 
         // 2. Acquire 3-Lock Power & Network Guards
@@ -254,10 +255,10 @@ class VbanPlaybackService : Service() {
             val notificationManager = getSystemService(NotificationManager::class.java) ?: return
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                CHANNEL_NAME,
+                getString(R.string.notification_channel_name),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Displays live VBAN audio streaming status and playback controls."
+                description = getString(R.string.notification_channel_description)
                 setShowBadge(false)
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
@@ -297,7 +298,7 @@ class VbanPlaybackService : Service() {
 
         val stopAction = NotificationCompat.Action.Builder(
             android.R.drawable.ic_media_pause,
-            "Stop",
+            getString(R.string.notification_action_stop),
             stopPendingIntent
         ).build()
 
@@ -360,23 +361,30 @@ class VbanPlaybackService : Service() {
         if (!isForegroundActive) return
 
         val title = if (currentStreamName.isNotBlank()) {
-            "VBAN: $currentStreamName"
+            getString(R.string.notification_title_stream, currentStreamName)
         } else {
-            "VBAN Receptor"
+            getString(R.string.app_name)
         }
 
         val content = if (t.sampleRate > 0) {
             val lossFormatted = "%.1f".format(t.packetLossRatePercent)
             val jitterFormatted = "%.1f".format(t.jitterMs)
-            "${t.sampleRate} Hz • ${t.bitDepth}-bit • ${t.channelCount}ch | Loss: $lossFormatted% | Jitter: ${jitterFormatted}ms"
+            getString(
+                R.string.notification_content_streaming,
+                t.sampleRate,
+                t.bitDepth,
+                t.channelCount,
+                lossFormatted,
+                jitterFormatted
+            )
         } else {
-            "Listening on $currentListenIp:$currentPort (Waiting for stream...)"
+            getString(R.string.notification_content_listening, currentListenIp, currentPort)
         }
 
         val subText = if (t.sampleRate > 0) {
-            "Buf: ${t.bufferOccupancyPercent.toInt()}%"
+            getString(R.string.notification_subtext_buffer, t.bufferOccupancyPercent.toInt())
         } else {
-            "Idle"
+            getString(R.string.notification_subtext_idle)
         }
 
         val updatedNotification = buildNotification(title, content, subText)

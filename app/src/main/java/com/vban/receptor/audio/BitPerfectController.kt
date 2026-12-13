@@ -9,6 +9,7 @@ import android.media.AudioMixerAttributes
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
+import com.vban.receptor.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -102,7 +103,7 @@ class BitPerfectController(
                     Log.w(TAG, "Bit-perfect mode was overridden or cleared by system.")
                     _state.value = BitPerfectState.Fallback(
                         reason = FallbackReason.FRAMEWORK_SET_FAILED,
-                        message = "System reset mixer attributes to default behavior."
+                        message = context.getString(R.string.bit_perfect_fallback_reset)
                     )
                 }
             }
@@ -163,7 +164,7 @@ class BitPerfectController(
             Log.i(TAG, "Android version is ${Build.VERSION.SDK_INT} (< 34). Using AAudio Exclusive fallback.")
             _state.value = BitPerfectState.Fallback(
                 reason = FallbackReason.OS_VERSION_BELOW_34,
-                message = "Android 13 or lower: using AAudio Exclusive mode fallback."
+                message = context.getString(R.string.bit_perfect_fallback_os)
             )
             return false
         }
@@ -176,7 +177,7 @@ class BitPerfectController(
             Log.i(TAG, "Device ${device.id} is not a USB output. Operating in standard mode.")
             _state.value = BitPerfectState.Fallback(
                 reason = FallbackReason.DEVICE_NOT_USB,
-                message = "Device is not a USB DAC: operating in standard mixer mode."
+                message = context.getString(R.string.bit_perfect_fallback_not_usb)
             )
             return false
         }
@@ -201,7 +202,7 @@ class BitPerfectController(
                 Log.w(TAG, "Device ${device.id} HAL does not report MIXER_BEHAVIOR_BIT_PERFECT.")
                 _state.value = BitPerfectState.Fallback(
                     reason = FallbackReason.HAL_DOES_NOT_SUPPORT_BIT_PERFECT,
-                    message = "USB DAC HAL does not support bit-perfect bypass. Falling back to AAudio exclusive."
+                    message = context.getString(R.string.bit_perfect_fallback_hal)
                 )
                 return false
             }
@@ -245,7 +246,8 @@ class BitPerfectController(
             if (success) {
                 activeDevice = device
                 activeAttributes = audioAttributes
-                val deviceName = device.productName?.toString() ?: "USB DAC (${device.id})"
+                val deviceName = device.productName?.toString()
+                    ?: context.getString(R.string.audio_device_usb_dac, device.id)
 
                 _state.value = BitPerfectState.Active(
                     deviceId = device.id,
@@ -260,7 +262,7 @@ class BitPerfectController(
                 Log.e(TAG, "setPreferredMixerAttributes returned false.")
                 _state.value = BitPerfectState.Fallback(
                     reason = FallbackReason.FRAMEWORK_SET_FAILED,
-                    message = "Audio policy rejected preferred mixer attributes."
+                    message = context.getString(R.string.bit_perfect_fallback_rejected)
                 )
                 return false
             }
@@ -268,7 +270,7 @@ class BitPerfectController(
             Log.e(TAG, "Exception during applyBitPerfect: ${e.message}", e)
             _state.value = BitPerfectState.Fallback(
                 reason = FallbackReason.FRAMEWORK_SET_FAILED,
-                message = "Exception setting mixer attributes: ${e.message}"
+                message = context.getString(R.string.bit_perfect_fallback_exception, e.message ?: "")
             )
             return false
         }

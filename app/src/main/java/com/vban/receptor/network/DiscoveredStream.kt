@@ -1,5 +1,7 @@
 package com.vban.receptor.network
 
+import androidx.annotation.StringRes
+import com.vban.receptor.R
 import java.util.Locale
 
 /**
@@ -28,6 +30,20 @@ data class DiscoveredStream(
      */
     val id: String
         get() = "$sourceIp:$port:$streamName"
+
+    /**
+     * String resource ID for localized channel topology description.
+     */
+    @get:StringRes
+    val channelDescriptionResId: Int
+        get() = when (channelCount) {
+            1 -> R.string.channel_mono
+            2 -> R.string.channel_stereo
+            4 -> R.string.channel_quad
+            6 -> R.string.channel_surround_51
+            8 -> R.string.channel_surround_71
+            else -> R.string.channel_count_short
+        }
 
     /**
      * Human-readable channel topology description (e.g., "Mono", "Stereo", "5.1 Surround").

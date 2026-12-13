@@ -1,6 +1,7 @@
 package com.vban.receptor.ui.components
 
 import android.media.AudioDeviceInfo
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,9 +39,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vban.receptor.R
 import com.vban.receptor.audio.AudioDevice
 
 private val GoldBadgeGradient = Brush.horizontalGradient(
@@ -64,6 +67,12 @@ fun DeviceSelector(
     val currentDevice = devices.find { it.id == selectedDeviceId }
         ?: devices.firstOrNull()
         ?: AudioDevice.SYSTEM_DEFAULT
+    val defaultOutputLabel = stringResource(R.string.audio_device_default_output)
+    val currentDeviceDisplayName = if (currentDevice.id == 0 && currentDevice.name == AudioDevice.SYSTEM_DEFAULT.name) {
+        defaultOutputLabel
+    } else {
+        currentDevice.name
+    }
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -72,7 +81,7 @@ fun DeviceSelector(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = "AUDIO OUTPUT ROUTING",
+                text = stringResource(R.string.audio_output_routing_title),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold,
@@ -101,7 +110,7 @@ fun DeviceSelector(
                     ) {
                         Icon(
                             imageVector = getDeviceIcon(currentDevice.type),
-                            contentDescription = "Device Type",
+                            contentDescription = stringResource(R.string.device_type_cd),
                             tint = if (currentDevice.isUsb) Color(0xFF00E5FF) else MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(24.dp)
                         )
@@ -110,14 +119,14 @@ fun DeviceSelector(
 
                         Column {
                             Text(
-                                text = currentDevice.name,
+                                text = currentDeviceDisplayName,
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
 
                             Text(
-                                text = getDeviceTypeDescription(currentDevice.type),
+                                text = stringResource(getDeviceTypeDescriptionRes(currentDevice.type)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -126,7 +135,7 @@ fun DeviceSelector(
 
                     Icon(
                         imageVector = Icons.Default.ArrowDropDown,
-                        contentDescription = "Open Device Dropdown",
+                        contentDescription = stringResource(R.string.open_device_dropdown_cd),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -138,6 +147,11 @@ fun DeviceSelector(
                     modifier = Modifier.background(Color(0xFF131D2D))
                 ) {
                     devices.forEach { device ->
+                        val itemDisplayName = if (device.id == 0 && device.name == AudioDevice.SYSTEM_DEFAULT.name) {
+                            defaultOutputLabel
+                        } else {
+                            device.name
+                        }
                         DropdownMenuItem(
                             text = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -149,10 +163,10 @@ fun DeviceSelector(
                                     )
                                     Spacer(modifier = Modifier.width(10.dp))
                                     Column {
-                                        Text(device.name, fontWeight = FontWeight.Medium)
+                                        Text(itemDisplayName, fontWeight = FontWeight.Medium)
                                         if (device.isBitPerfectCapable) {
                                             Text(
-                                                "Bit-Perfect Direct Supported",
+                                                stringResource(R.string.bit_perfect_direct_supported),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = Color(0xFFFFD700)
                                             )
@@ -185,7 +199,7 @@ fun DeviceSelector(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "★ BIT-PERFECT DIRECT (Android 14 Mixer Bypass Active)",
+                            text = stringResource(R.string.badge_bit_perfect_direct),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = Color.Black
@@ -205,7 +219,7 @@ fun DeviceSelector(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "AAUDIO EXCLUSIVE (Low Latency Direct HAL)",
+                            text = stringResource(R.string.badge_aaudio_exclusive),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = Color.Black
@@ -214,7 +228,7 @@ fun DeviceSelector(
                 }
             } else {
                 Text(
-                    text = "Standard Shared Audio Routing",
+                    text = stringResource(R.string.audio_routing_standard),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -234,13 +248,14 @@ private fun getDeviceIcon(type: Int): ImageVector {
     }
 }
 
-private fun getDeviceTypeDescription(type: Int): String {
+@StringRes
+private fun getDeviceTypeDescriptionRes(type: Int): Int {
     return when (type) {
-        AudioDeviceInfo.TYPE_USB_DEVICE -> "External USB Audio DAC"
-        AudioDeviceInfo.TYPE_USB_HEADSET -> "USB-C Digital Headset"
-        AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> "3.5mm Analog Headphones"
-        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "Internal Device Speaker"
-        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "Bluetooth Audio Device (A2DP)"
-        else -> "Android Audio Output Device"
+        AudioDeviceInfo.TYPE_USB_DEVICE -> R.string.device_desc_usb_dac
+        AudioDeviceInfo.TYPE_USB_HEADSET -> R.string.device_desc_usb_headset
+        AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> R.string.device_desc_wired_headphones
+        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> R.string.device_desc_builtin_speaker
+        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> R.string.device_desc_bluetooth
+        else -> R.string.device_desc_default
     }
 }

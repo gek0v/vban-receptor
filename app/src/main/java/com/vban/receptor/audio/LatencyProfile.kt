@@ -1,5 +1,8 @@
 package com.vban.receptor.audio
 
+import androidx.annotation.StringRes
+import com.vban.receptor.R
+
 /**
  * Adaptive Latency and Jitter Buffer Profiles for VBAN audio reception.
  *
@@ -7,8 +10,10 @@ package com.vban.receptor.audio
  * and filter time constants tailored for varying network environments.
  *
  * @property id Unique identifier string for serialization and settings persistence.
- * @property displayName Human-readable profile title for UI display.
+ * @property displayName Human-readable profile title for logging and JVM fallback.
  * @property subtitle Short description explaining the optimal network condition.
+ * @property displayNameRes String resource ID for localized profile title.
+ * @property subtitleRes String resource ID for localized profile description.
  * @property targetLatencyMsMin Lower bound of target buffer latency in milliseconds.
  * @property targetLatencyMsMax Upper bound of target buffer latency in milliseconds.
  */
@@ -16,6 +21,8 @@ enum class LatencyProfile(
     val id: String,
     val displayName: String,
     val subtitle: String,
+    @StringRes val displayNameRes: Int,
+    @StringRes val subtitleRes: Int,
     val targetLatencyMsMin: Float,
     val targetLatencyMsMax: Float
 ) {
@@ -28,6 +35,8 @@ enum class LatencyProfile(
         id = "AUTO",
         displayName = "Auto (Adaptativo)",
         subtitle = "15–25 ms · RFC 3550 Servo",
+        displayNameRes = R.string.latency_profile_auto_name,
+        subtitleRes = R.string.latency_profile_auto_subtitle,
         targetLatencyMsMin = 15.0f,
         targetLatencyMsMax = 25.0f
     ),
@@ -41,6 +50,8 @@ enum class LatencyProfile(
         id = "ULTRA_LOW",
         displayName = "Ultra-Low",
         subtitle = "5–10 ms · Wired / 5GHz Wi-Fi",
+        displayNameRes = R.string.latency_profile_ultra_low_name,
+        subtitleRes = R.string.latency_profile_ultra_low_subtitle,
         targetLatencyMsMin = 5.0f,
         targetLatencyMsMax = 10.0f
     ),
@@ -54,6 +65,8 @@ enum class LatencyProfile(
         id = "BALANCED",
         displayName = "Balanced",
         subtitle = "25–40 ms · Standard Wi-Fi",
+        displayNameRes = R.string.latency_profile_balanced_name,
+        subtitleRes = R.string.latency_profile_balanced_subtitle,
         targetLatencyMsMin = 25.0f,
         targetLatencyMsMax = 40.0f
     ),
@@ -67,6 +80,8 @@ enum class LatencyProfile(
         id = "ANTI_JITTER",
         displayName = "Anti-Jitter",
         subtitle = "100–200 ms · Congested / 2.4GHz",
+        displayNameRes = R.string.latency_profile_anti_jitter_name,
+        subtitleRes = R.string.latency_profile_anti_jitter_subtitle,
         targetLatencyMsMin = 100.0f,
         targetLatencyMsMax = 200.0f
     );

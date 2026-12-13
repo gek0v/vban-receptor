@@ -34,11 +34,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vban.receptor.R
 import kotlinx.coroutines.isActive
 import java.util.Locale
 
@@ -172,14 +174,14 @@ fun StereoVuMeter(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "STEREO VU METER",
+                    text = stringResource(R.string.stereo_vu_meter_title),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.2.sp
                 )
                 Text(
-                    text = if (isRunning) "ACTIVE • 60 FPS" else "STANDBY",
+                    text = stringResource(if (isRunning) R.string.vu_meter_active else R.string.status_standby),
                     style = MaterialTheme.typography.labelSmall,
                     color = if (isRunning) MeterGreen else Color.Gray,
                     fontFamily = FontFamily.Monospace
@@ -195,7 +197,7 @@ fun StereoVuMeter(
 
             // Left Channel Bar
             VuMeterBarRow(
-                channelLabel = "L",
+                channelLabel = stringResource(R.string.channel_left_short),
                 levelDb = currentLeftDb,
                 peakHoldDb = peakHoldLeftDb,
                 isClipping = clipLeftTimerMs > 0L
@@ -205,7 +207,7 @@ fun StereoVuMeter(
 
             // Right Channel Bar
             VuMeterBarRow(
-                channelLabel = "R",
+                channelLabel = stringResource(R.string.channel_right_short),
                 levelDb = currentRightDb,
                 peakHoldDb = peakHoldRightDb,
                 isClipping = clipRightTimerMs > 0L

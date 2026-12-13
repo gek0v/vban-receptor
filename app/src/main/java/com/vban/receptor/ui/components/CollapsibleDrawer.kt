@@ -30,9 +30,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vban.receptor.R
 import com.vban.receptor.ui.theme.DarkBorder
 import com.vban.receptor.ui.theme.DarkSurface
 import com.vban.receptor.ui.theme.HeroLabel
@@ -56,7 +58,7 @@ const val DEFAULT_DRAWER_TITLE = "HERRAMIENTAS AVANZADAS"
 fun CollapsibleDrawer(
     isExpanded: Boolean,
     onToggle: () -> Unit,
-    title: String = DEFAULT_DRAWER_TITLE,
+    title: String = stringResource(R.string.advanced_tools_title),
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
@@ -97,7 +99,10 @@ fun CollapsibleDrawer(
 
                 Icon(
                     imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = if (isExpanded) "Ocultar $title" else "Mostrar $title",
+                    contentDescription = stringResource(
+                        if (isExpanded) R.string.drawer_collapse_cd else R.string.drawer_expand_cd,
+                        title
+                    ),
                     tint = TextMuted,
                     modifier = Modifier.size(20.dp)
                 )

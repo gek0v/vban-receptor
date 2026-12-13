@@ -1,5 +1,6 @@
 package com.vban.receptor.ui.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,10 +18,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vban.receptor.R
 import com.vban.receptor.ui.theme.DarkBorder
 import com.vban.receptor.ui.theme.DarkSurface
 import com.vban.receptor.ui.theme.HeroDigits
@@ -39,6 +42,54 @@ data class LatencyHealth(
     val caption: String,
     val color: Color
 )
+
+/**
+ * Resource-backed health status specification for localized UI rendering.
+ */
+data class LatencyHealthSpec(
+    @StringRes val captionResId: Int,
+    val formatArgs: List<Any>,
+    val color: Color
+)
+
+/**
+ * Resolves localized string resource ID, format arguments, and indicator color
+ * based on network telemetry and receiver state.
+ */
+fun resolveLatencyHealthSpec(
+    isRunning: Boolean,
+    jitterMs: Float,
+    drops: Long,
+    glitches: Long
+): LatencyHealthSpec {
+    if (!isRunning) {
+        return LatencyHealthSpec(
+            captionResId = R.string.latency_health_standby,
+            formatArgs = emptyList(),
+            color = TextMuted
+        )
+    }
+    if (jitterMs > 4.0f) {
+        val formattedJitter = String.format(Locale.US, "%.1f", jitterMs)
+        return LatencyHealthSpec(
+            captionResId = R.string.latency_health_jitter,
+            formatArgs = listOf(formattedJitter, drops),
+            color = WarningAmber
+        )
+    }
+    if (drops > 0L) {
+        return LatencyHealthSpec(
+            captionResId = R.string.latency_health_drops,
+            formatArgs = listOf(drops, glitches),
+            color = WarningAmber
+        )
+    }
+    return LatencyHealthSpec(
+        captionResId = R.string.latency_health_optimal,
+        formatArgs = listOf(drops, glitches),
+        color = LiveGreen
+    )
+}
 
 /**
  * Computes health caption and indicator color based on network telemetry and receiver state.
@@ -113,12 +164,17 @@ fun LatencyHeroDial(
     isRunning: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val health = computeLatencyHealth(
+    val healthSpec = resolveLatencyHealthSpec(
         isRunning = isRunning,
         jitterMs = jitterMs,
         drops = drops,
         glitches = glitches
     )
+    val healthCaption = if (healthSpec.formatArgs.isEmpty()) {
+        stringResource(healthSpec.captionResId)
+    } else {
+        stringResource(healthSpec.captionResId, *healthSpec.formatArgs.toTypedArray())
+    }
     val latencyText = formatLatencyValue(latencyMs, isRunning)
 
     Card(
@@ -135,7 +191,7 @@ fun LatencyHeroDial(
         ) {
             // Section Header Label
             Text(
-                text = "LATENCIA ESTIMADA",
+                text = stringResource(R.string.latency_estimated_label),
                 style = HeroLabel,
                 color = TextMuted,
                 letterSpacing = 1.5.sp
@@ -153,7 +209,7 @@ fun LatencyHeroDial(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "ms",
+                    text = stringResource(R.string.unit_ms),
                     style = HeroUnits,
                     color = TextMuted,
                     modifier = Modifier.padding(bottom = 6.dp)
@@ -162,12 +218,12 @@ fun LatencyHeroDial(
 
             // Health Status Caption
             Text(
-                text = health.caption,
+                text = healthCaption,
                 style = MaterialTheme.typography.bodySmall.copy(
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Medium
                 ),
-                color = health.color
+                color = healthSpec.color
             )
         }
     }

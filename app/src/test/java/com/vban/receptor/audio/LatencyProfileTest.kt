@@ -1,5 +1,6 @@
 package com.vban.receptor.audio
 
+import com.vban.receptor.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
@@ -44,5 +45,17 @@ class LatencyProfileTest {
         assertEquals(LatencyProfile.ANTI_JITTER, LatencyProfile.fromId("ANTI_JITTER"))
         assertEquals(LatencyProfile.DEFAULT, LatencyProfile.fromId("UNKNOWN"))
         assertEquals(LatencyProfile.DEFAULT, LatencyProfile.fromId(null))
+    }
+
+    @Test
+    fun testStringResourceMappings() {
+        assertEquals(R.string.latency_profile_auto_name, LatencyProfile.AUTO.displayNameRes)
+        assertEquals(R.string.latency_profile_auto_subtitle, LatencyProfile.AUTO.subtitleRes)
+        assertEquals(R.string.latency_profile_ultra_low_name, LatencyProfile.ULTRA_LOW.displayNameRes)
+        assertEquals(R.string.latency_profile_ultra_low_subtitle, LatencyProfile.ULTRA_LOW.subtitleRes)
+        assertEquals(R.string.latency_profile_balanced_name, LatencyProfile.BALANCED.displayNameRes)
+        assertEquals(R.string.latency_profile_balanced_subtitle, LatencyProfile.BALANCED.subtitleRes)
+        assertEquals(R.string.latency_profile_anti_jitter_name, LatencyProfile.ANTI_JITTER.displayNameRes)
+        assertEquals(R.string.latency_profile_anti_jitter_subtitle, LatencyProfile.ANTI_JITTER.subtitleRes)
     }
 }

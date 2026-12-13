@@ -1,5 +1,6 @@
 package com.vban.receptor.ui.components
 
+import com.vban.receptor.R
 import com.vban.receptor.ui.theme.LiveGreen
 import com.vban.receptor.ui.theme.TextMuted
 import com.vban.receptor.ui.theme.WarningAmber
@@ -72,6 +73,29 @@ class MinimalComponentsTest {
         )
         assertEquals("▲ Pérdidas detectadas · 5 drops / 1 glitches", health.caption)
         assertEquals(WarningAmber, health.color)
+    }
+
+    @Test
+    fun testResolveLatencyHealthSpec_returnsLocalizedResourceIdsAndArgs() {
+        val standby = resolveLatencyHealthSpec(isRunning = false, jitterMs = 0f, drops = 0L, glitches = 0L)
+        assertEquals(R.string.latency_health_standby, standby.captionResId)
+        assertEquals(emptyList<Any>(), standby.formatArgs)
+        assertEquals(TextMuted, standby.color)
+
+        val jitter = resolveLatencyHealthSpec(isRunning = true, jitterMs = 5.2f, drops = 3L, glitches = 0L)
+        assertEquals(R.string.latency_health_jitter, jitter.captionResId)
+        assertEquals(listOf("5.2", 3L), jitter.formatArgs)
+        assertEquals(WarningAmber, jitter.color)
+
+        val drops = resolveLatencyHealthSpec(isRunning = true, jitterMs = 1.5f, drops = 4L, glitches = 2L)
+        assertEquals(R.string.latency_health_drops, drops.captionResId)
+        assertEquals(listOf(4L, 2L), drops.formatArgs)
+        assertEquals(WarningAmber, drops.color)
+
+        val optimal = resolveLatencyHealthSpec(isRunning = true, jitterMs = 1.5f, drops = 0L, glitches = 1L)
+        assertEquals(R.string.latency_health_optimal, optimal.captionResId)
+        assertEquals(listOf(0L, 1L), optimal.formatArgs)
+        assertEquals(LiveGreen, optimal.color)
     }
 
     @Test

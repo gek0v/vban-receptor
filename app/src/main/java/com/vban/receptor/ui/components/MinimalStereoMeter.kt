@@ -27,10 +27,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vban.receptor.R
 import com.vban.receptor.ui.theme.DarkBorder
 import com.vban.receptor.ui.theme.DarkSurface
 import com.vban.receptor.ui.theme.HeroLabel
@@ -181,7 +183,7 @@ fun MinimalStereoMeter(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "NIVEL ESTÉREO",
+                    text = stringResource(R.string.stereo_level_label),
                     style = HeroLabel,
                     color = TextMuted,
                     letterSpacing = 1.5.sp
@@ -203,7 +205,7 @@ fun MinimalStereoMeter(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "L",
+                    text = stringResource(R.string.channel_left_short),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold
@@ -225,7 +227,7 @@ fun MinimalStereoMeter(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "R",
+                    text = stringResource(R.string.channel_right_short),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold

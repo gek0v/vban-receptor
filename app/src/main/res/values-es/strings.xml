@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App & Permissions -->
+    <string name="app_name">VBAN Receptor</string>
+    <string name="notification_permission_required">Se requiere permiso de notificaciones para la transmisión de audio en segundo plano.</string>
+
+    <!-- Foreground Service & Notifications -->
+    <string name="notification_channel_name">Reproducción de Audio VBAN</string>
+    <string name="notification_channel_description">Muestra el estado de transmisión de audio VBAN en vivo y los controles de reproducción.</string>
+    <string name="notification_connecting">Conectando a %1$s:%2$d…</string>
+    <string name="notification_subtext_starting">Iniciando</string>
+    <string name="notification_action_stop">Detener</string>
+    <string name="notification_title_stream">VBAN: %1$s</string>
+    <string name="notification_content_streaming">%1$d Hz • %2$d-bit • %3$dch | Pérdida: %4$s%% | Jitter: %5$sms</string>
+    <string name="notification_content_listening">Escuchando en %1$s:%2$d (Esperando flujo…)</string>
+    <string name="notification_subtext_buffer">Búf: %1$d%%</string>
+    <string name="notification_subtext_idle">Inactivo</string>
+
+    <!-- Dashboard Header & Primary Actions -->
+    <string name="brand_vban">VBAN</string>
+    <string name="status_standby">STANDBY</string>
+    <string name="status_waiting_vban">ESPERANDO VBAN</string>
+    <string name="format_float32_khz">FLOAT32 %1$dK</string>
+    <string name="format_float32_48k">FLOAT32 48K</string>
+    <string name="pill_live">LIVE</string>
+    <string name="pill_waiting">ESPERANDO</string>
+    <string name="action_start_reception">INICIAR RECEPCIÓN</string>
+    <string name="action_stop_reception">DETENER RECEPCIÓN</string>
+
+    <!-- Device Local IP Banner -->
+    <string name="device_local_ip_title">IP LOCAL DE ESTE DISPOSITIVO</string>
+    <string name="device_ip_connecting_wifi">0.0.0.0:%1$s (Conectando a Wi-Fi)</string>
+    <string name="device_ip_voicemeeter_hint">Configura esta IP en \'IP Address To\' de Voicemeeter en tu PC</string>
+    <string name="copy_ip_cd">Copiar IP</string>
+    <string name="copy_upper">COPIAR</string>
+    <string name="copied_upper">COPIADO</string>
+
+    <!-- Latency Hero Dial -->
+    <string name="latency_estimated_label">LATENCIA ESTIMADA</string>
+    <string name="unit_ms">ms</string>
+    <string name="latency_placeholder">--.-</string>
+    <string name="latency_health_standby">STANDBY · Esperando señal</string>
+    <string name="latency_health_jitter">▲ Wi-Fi Jitter (%1$s ms) · %2$d drops</string>
+    <string name="latency_health_drops">▲ Pérdidas detectadas · %1$d drops / %2$d glitches</string>
+    <string name="latency_health_optimal">● Óptimo · %1$d drops / %2$d glitches</string>
+
+    <!-- Minimal Stereo Meter -->
+    <string name="stereo_level_label">NIVEL ESTÉREO</string>
+    <string name="channel_left_short">L</string>
+    <string name="channel_right_short">R</string>
+
+    <!-- Active Stream Card -->
+    <string name="active_stream_label">FLUJO ACTIVO</string>
+    <string name="stream_any_auto">Cualquier Flujo (Auto)</string>
+    <string name="status_stopped">DETENIDO</string>
+    <string name="status_waiting_packets">ESPERANDO PAQUETES</string>
+    <string name="audio_mode_aaudio_exclusive">AAUDIO EXCLUSIVE</string>
+    <string name="stream_endpoint_no_signal">%1$s:%2$s · Sin señal</string>
+    <string name="stream_endpoint_packets">%1$s:%2$s · %3$d pkts</string>
+    <string name="status_waiting_short">En espera</string>
+    <string name="format_zero_signal">0 Hz · 0-bit</string>
+    <string name="format_hz_bit">%1$d Hz · %2$d-bit</string>
+
+    <!-- Discovered Streams List & Bottom Sheet -->
+    <string name="discovered_streams_title">FLUJOS DETECTADOS</string>
+    <string name="discovered_streams_count_title">FLUJOS DETECTADOS (%1$d)</string>
+    <string name="scanning_label">Escaneando…</string>
+    <string name="searching_vban_senders">Buscando emisores VBAN en la red local…</string>
+    <string name="discovery_paused">Descubrimiento pausado</string>
+    <string name="action_connect_upper">CONECTAR</string>
+    <string name="discovered_streams_sheet_title">Flujos VBAN Detectados</string>
+    <string name="discovered_streams_active_one">1 flujo activo en puerto 6980</string>
+    <string name="discovered_streams_active_many">%1$d flujos activos en puerto 6980</string>
+    <string name="action_close_cd">Cerrar</string>
+    <string name="stream_status_active">Activo</string>
+    <string name="action_connect">Conectar</string>
+    <string name="searching_vban_streams">Buscando flujos VBAN…</string>
+    <string name="discovery_standby">Descubrimiento en espera</string>
+    <string name="discovery_listening_hint">Escuchando paquetes UDP en el puerto 6980.\nAsegúrate de que el transmisor VBAN esté emitiendo.</string>
+    <string name="discovery_start_hint">Inicia el receptor o activa la búsqueda de red.</string>
+
+    <!-- Stream Channel Descriptions -->
+    <string name="channel_mono">Mono</string>
+    <string name="channel_stereo">Estéreo</string>
+    <string name="channel_quad">Cuadrafónico</string>
+    <string name="channel_surround_51">5.1 Envolvente</string>
+    <string name="channel_surround_71">7.1 Envolvente</string>
+    <string name="channel_count_short">%1$d ch</string>
+
+    <!-- Manual Configuration -->
+    <string name="manual_config_title">CONFIGURACIÓN MANUAL</string>
+    <string name="listen_ip_label">IP de escucha</string>
+    <string name="listen_ip_supporting">0.0.0.0 escucha en todas las interfaces</string>
+    <string name="port_label">Puerto</string>
+    <string name="preset_unicast">Unicast (0.0.0.0)</string>
+    <string name="preset_multicast">Multicast (239.255.0.1)</string>
+    <string name="stream_name_label">Nombre del Flujo (Vacío = Aceptar Todo)</string>
+    <string name="stream_name_placeholder">Cualquiera (Modo Promiscuo)</string>
+    <string name="stream_name_supporting_promiscuous">Modo Promiscuo activo: aceptará cualquier flujo desde Voicemeeter</string>
+    <string name="stream_name_supporting_filtered">Filtrando por: %1$s</string>
+
+    <!-- Audio Output Routing & Bit-Perfect -->
+    <string name="audio_output_routing_title">ENRUTAMIENTO DE SALIDA DE AUDIO</string>
+    <string name="device_type_cd">Tipo de dispositivo</string>
+    <string name="open_device_dropdown_cd">Abrir selector de dispositivos</string>
+    <string name="bit_perfect_direct_supported">Compatible con Bit-Perfect directo</string>
+    <string name="badge_bit_perfect_direct">★ BIT-PERFECT DIRECTO (Bypass de mezclador Android 14 activo)</string>
+    <string name="badge_aaudio_exclusive">AAUDIO EXCLUSIVE (HAL directo de baja latencia)</string>
+    <string name="audio_routing_standard">Enrutamiento de audio compartido estándar</string>
+    <string name="audio_device_default_output">Salida predeterminada</string>
+    <string name="audio_device_usb_dac">DAC USB (%1$d)</string>
+    <string name="audio_device_wired_headphones">Auriculares con cable (3.5mm)</string>
+    <string name="audio_device_bluetooth">Dispositivo de audio Bluetooth</string>
+    <string name="audio_device_builtin_speaker">Altavoz interno</string>
+    <string name="audio_device_digital_output">Línea digital / Salida HDMI</string>
+    <string name="audio_device_generic">Dispositivo de audio (%1$d)</string>
+    <string name="device_desc_usb_dac">DAC de audio USB externo</string>
+    <string name="device_desc_usb_headset">Auriculares digitales USB-C</string>
+    <string name="device_desc_wired_headphones">Auriculares analógicos 3.5mm</string>
+    <string name="device_desc_builtin_speaker">Altavoz interno del dispositivo</string>
+    <string name="device_desc_bluetooth">Dispositivo de audio Bluetooth (A2DP)</string>
+    <string name="device_desc_default">Dispositivo de salida de audio Android</string>
+    <string name="device_subtitle_default">Enrutamiento de audio predeterminado del sistema</string>
+    <string name="device_subtitle_bit_perfect">DAC USB Bit-Perfect (Bypass de hardware compatible)</string>
+    <string name="device_subtitle_usb">Dispositivo de audio USB (Modo mezclador estándar)</string>
+    <string name="device_subtitle_wired">Salida de audio analógica 3.5mm</string>
+    <string name="device_subtitle_bluetooth">Audio inalámbrico Bluetooth</string>
+    <string name="device_subtitle_speaker">Altavoz interno del teléfono</string>
+    <string name="device_subtitle_other">Dispositivo de salida de audio</string>
+    <string name="bit_perfect_fallback_reset">El sistema restableció los atributos del mezclador al comportamiento predeterminado.</string>
+    <string name="bit_perfect_fallback_os">Android 13 o inferior: usando modo alternativo AAudio Exclusive.</string>
+    <string name="bit_perfect_fallback_not_usb">El dispositivo no es un DAC USB: operando en modo mezclador estándar.</string>
+    <string name="bit_perfect_fallback_hal">El HAL del DAC USB no admite bypass bit-perfect. Cambiando a AAudio exclusive.</string>
+    <string name="bit_perfect_fallback_rejected">La política de audio rechazó los atributos de mezclador preferidos.</string>
+    <string name="bit_perfect_fallback_exception">Excepción al configurar los atributos del mezclador: %1$s</string>
+
+    <!-- Collapsible Drawer & Advanced Tools -->
+    <string name="advanced_tools_title">HERRAMIENTAS AVANZADAS</string>
+    <string name="drawer_collapse_cd">Ocultar %1$s</string>
+    <string name="drawer_expand_cd">Mostrar %1$s</string>
+    <string name="spectrum_analyzer_cd">Analizador de espectro FFT</string>
+    <string name="spectrum_analyzer_title">ANALIZADOR DE ESPECTRO EN TIEMPO REAL</string>
+    <string name="spectrum_bands_badge">%1$d BANDAS · 8 Hz – 22 kHz</string>
+
+    <!-- Latency Profile Selector -->
+    <string name="latency_settings_cd">Ajustes de latencia</string>
+    <string name="latency_jitter_buffer_title">LATENCIA / BÚFER DE JITTER</string>
+    <string name="latency_target_readout">Latencia objetivo: %1$s (%2$d ms nominal)</string>
+    <string name="latency_profile_auto_name">Auto (Adaptativo)</string>
+    <string name="latency_profile_auto_subtitle">15–25 ms · Servo RFC 3550</string>
+    <string name="latency_profile_ultra_low_name">Ultra-Baja</string>
+    <string name="latency_profile_ultra_low_subtitle">5–10 ms · Cable / Wi-Fi 5GHz</string>
+    <string name="latency_profile_balanced_name">Equilibrado</string>
+    <string name="latency_profile_balanced_subtitle">25–40 ms · Wi-Fi estándar</string>
+    <string name="latency_profile_anti_jitter_name">Anti-Jitter</string>
+    <string name="latency_profile_anti_jitter_subtitle">100–200 ms · Congestionado / 2.4GHz</string>
+
+    <!-- Legacy / Additional Telemetry Components -->
+    <string name="buffer_watermark_title">MARCA DE AGUA Y OCUPACIÓN DEL BÚFER</string>
+    <string name="buffer_status_critical_underrun">SUBDESBORDAMIENTO CRÍTICO</string>
+    <string name="buffer_status_drift_low">RESINCRONIZACIÓN DE DERIVA BAJA</string>
+    <string name="buffer_status_watermark_locked">MARCA DE AGUA BLOQUEADA</string>
+    <string name="buffer_status_drift_high">RESINCRONIZACIÓN DE DERIVA ALTA</string>
+    <string name="buffer_status_overflow_hazard">RIESGO DE DESBORDAMIENTO</string>
+    <string name="buffer_jitter_readout">Jitter: %1$s ms</string>
+    <string name="stereo_vu_meter_title">VÚMETRO ESTÉREO</string>
+    <string name="vu_meter_active">ACTIVO • 60 FPS</string>
+</resources>
