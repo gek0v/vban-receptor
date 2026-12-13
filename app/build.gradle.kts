@@ -4,6 +4,24 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+fun Project.resolveSigningParam(name: String): String? =
+    (findProperty(name) as? String)?.takeIf { it.isNotBlank() }
+        ?: System.getenv(name)?.takeIf { it.isNotBlank() }
+
+val releaseKeystorePath = project.resolveSigningParam("VBAN_KEYSTORE_PATH")
+val releaseKeystorePassword = project.resolveSigningParam("VBAN_KEYSTORE_PASSWORD")
+val releaseKeyAlias = project.resolveSigningParam("VBAN_KEY_ALIAS")
+val releaseKeyPassword = project.resolveSigningParam("VBAN_KEY_PASSWORD")
+
+val releaseKeystoreFile = releaseKeystorePath?.let { path ->
+    rootProject.file(path).takeIf { it.isFile } ?: file(path).takeIf { it.isFile }
+}
+
+val hasReleaseSigning = releaseKeystoreFile != null &&
+    releaseKeystorePassword != null &&
+    releaseKeyAlias != null &&
+    releaseKeyPassword != null
+
 android {
     namespace = "com.vban.receptor"
     compileSdk = 34
@@ -27,17 +45,32 @@ android {
         }
     }
 
+    signingConfigs {
+        create("release") {
+            if (hasReleaseSigning) {
+                storeFile = releaseKeystoreFile
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         debug {
             isDebuggable = true
             isMinifyEnabled = false
         }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
