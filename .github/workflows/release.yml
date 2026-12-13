@@ -1,0 +1,157 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Optional version tag for manual dry-run (e.g. v1.0.0)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  # ============================================================================
+  # 1. Native C++ Release Gate
+  # ============================================================================
+  native-tests:
+    name: Native C++ Tests (Linux)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -B build_native_test -S native_tests -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build Native Tests
+        run: cmake --build build_native_test --config Release
+
+      - name: Run CTest Suite
+        run: ctest --test-dir build_native_test -C Release --output-on-failure
+
+  # ============================================================================
+  # 2. Android Unit Tests, Signed Release Build & GitHub Release Publication
+  # ============================================================================
+  release:
+    name: Build & Publish Release APK
+    runs-on: ubuntu-latest
+    needs: [native-tests]
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Resolve Release Tag
+        id: meta
+        shell: bash
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android NDK
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r26b
+          link-to-sdk: true
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Grant Execute Permission for Gradlew
+        run: chmod +x gradlew
+
+      - name: Run Android JVM Unit Tests (Release Gate)
+        run: ./gradlew testDebugUnitTest --no-daemon
+
+      - name: Prepare Release Signing Keystore
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "${KEYSTORE_BASE64}" ]; then
+            if [ -z "${KEYSTORE_PASSWORD}" ] || [ -z "${KEY_ALIAS}" ] || [ -z "${KEY_PASSWORD}" ]; then
+              echo "::error::Incomplete release signing secrets. Configure all 4 GitHub secrets: KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, and KEY_PASSWORD."
+              exit 1
+            fi
+
+            KEYSTORE_FILE="${RUNNER_TEMP}/vban-release.keystore"
+            printf '%s' "${KEYSTORE_BASE64}" | tr -d '\r\n' | base64 --decode > "${KEYSTORE_FILE}"
+
+            echo "VBAN_KEYSTORE_PATH=${KEYSTORE_FILE}" >> "$GITHUB_ENV"
+            echo "VBAN_KEYSTORE_PASSWORD=${KEYSTORE_PASSWORD}" >> "$GITHUB_ENV"
+            echo "VBAN_KEY_ALIAS=${KEY_ALIAS}" >> "$GITHUB_ENV"
+            echo "VBAN_KEY_PASSWORD=${KEY_PASSWORD}" >> "$GITHUB_ENV"
+            echo "is_signed=true" >> "$GITHUB_ENV"
+          elif [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            echo "::error::KEYSTORE_BASE64 secret is empty on tag push '${{ steps.meta.outputs.tag }}'. Required GitHub Secrets for signed releases: KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD."
+            exit 1
+          else
+            echo "::warning::KEYSTORE_BASE64 is empty; manual workflow_dispatch will produce an unsigned release APK and skip publishing a GitHub Release."
+            echo "is_signed=false" >> "$GITHUB_ENV"
+          fi
+
+      - name: Assemble Release APK (R8 Minified)
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Clean Up Temporary Keystore
+        if: always() && env.VBAN_KEYSTORE_PATH != ''
+        shell: bash
+        run: rm -f "${VBAN_KEYSTORE_PATH}"
+
+      - name: Package Release APK & SHA-256 Checksums
+        shell: bash
+        run: |
+          mkdir -p dist
+          TAG="${{ steps.meta.outputs.tag }}"
+          if [ "${is_signed}" = "true" ]; then
+            SRC_APK="app/build/outputs/apk/release/app-release.apk"
+            DEST_NAME="vban-receptor-${TAG}.apk"
+          else
+            SRC_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
+            DEST_NAME="vban-receptor-${TAG}-unsigned.apk"
+          fi
+
+          if [ ! -f "${SRC_APK}" ]; then
+            echo "::error::Expected APK not found at ${SRC_APK}"
+            exit 1
+          fi
+
+          cp "${SRC_APK}" "dist/${DEST_NAME}"
+          (
+            cd dist
+            sha256sum "${DEST_NAME}" > "${DEST_NAME}.sha256"
+            sha256sum "${DEST_NAME}" > SHA256SUMS.txt
+          )
+          ls -lh dist/
+          cat dist/SHA256SUMS.txt
+
+      - name: Upload Release Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vban-receptor-${{ steps.meta.outputs.tag }}
+          path: dist/*
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') && env.is_signed == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/vban-receptor-${{ steps.meta.outputs.tag }}.apk
+            dist/vban-receptor-${{ steps.meta.outputs.tag }}.apk.sha256
+            dist/SHA256SUMS.txt
