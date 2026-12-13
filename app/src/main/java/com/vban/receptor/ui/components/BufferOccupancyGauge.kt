@@ -28,10 +28,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vban.receptor.R
 import java.util.Locale
 
 private val ZoneOptimal = Color(0xFF10B981)
@@ -73,13 +75,15 @@ fun BufferOccupancyGauge(
         label = "GaugeColorAnimation"
     )
 
-    val statusText = when {
-        clampedPercent < 15.0f -> "CRITICAL UNDERRUN"
-        clampedPercent < 30.0f -> "DRIFT RE-SYNC LOW"
-        clampedPercent <= 70.0f -> "WATERMARK LOCKED"
-        clampedPercent <= 85.0f -> "DRIFT RE-SYNC HIGH"
-        else -> "OVERFLOW HAZARD"
-    }
+    val statusText = stringResource(
+        when {
+            clampedPercent < 15.0f -> R.string.buffer_status_critical_underrun
+            clampedPercent < 30.0f -> R.string.buffer_status_drift_low
+            clampedPercent <= 70.0f -> R.string.buffer_status_watermark_locked
+            clampedPercent <= 85.0f -> R.string.buffer_status_drift_high
+            else -> R.string.buffer_status_overflow_hazard
+        }
+    )
 
     // Calculated buffer latency in milliseconds
     val bufferFrames = (clampedPercent / 100.0f) * 262144f
@@ -97,7 +101,7 @@ fun BufferOccupancyGauge(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "BUFFER WATERMARK & OCCUPANCY",
+                text = stringResource(R.string.buffer_watermark_title),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold,
@@ -214,7 +218,10 @@ fun BufferOccupancyGauge(
                 )
 
                 Text(
-                    text = String.format(Locale.US, "Jitter: %.2f ms", jitterMs),
+                    text = stringResource(
+                        R.string.buffer_jitter_readout,
+                        String.format(Locale.US, "%.2f", jitterMs)
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontFamily = FontFamily.Monospace

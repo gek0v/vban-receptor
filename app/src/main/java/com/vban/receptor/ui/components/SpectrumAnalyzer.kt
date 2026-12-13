@@ -39,10 +39,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vban.receptor.R
 import com.vban.receptor.ui.theme.CrimsonRed
 import com.vban.receptor.ui.theme.CyanAccent
 import com.vban.receptor.ui.theme.EmeraldGreen
@@ -181,12 +183,12 @@ fun SpectrumAnalyzer(
                 ) {
                     Icon(
                         imageVector = Icons.Default.GraphicEq,
-                        contentDescription = "FFT Spectrum Analyzer",
+                        contentDescription = stringResource(R.string.spectrum_analyzer_cd),
                         tint = CrimsonRed,
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = "REAL-TIME SPECTRUM ANALYZER",
+                        text = stringResource(R.string.spectrum_analyzer_title),
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 1.2.sp
@@ -201,7 +203,7 @@ fun SpectrumAnalyzer(
                     border = BorderStroke(1.dp, CrimsonRed.copy(alpha = 0.35f))
                 ) {
                     Text(
-                        text = "$effectiveBands BANDS · 8 Hz – 22 kHz",
+                        text = stringResource(R.string.spectrum_bands_badge, effectiveBands),
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontFamily = FontFamily.Monospace,

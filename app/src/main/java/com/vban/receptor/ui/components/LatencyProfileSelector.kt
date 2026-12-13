@@ -38,12 +38,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vban.receptor.R
 import com.vban.receptor.audio.LatencyProfile
 import com.vban.receptor.ui.theme.CyanAccent
 import com.vban.receptor.ui.theme.EmeraldGreen
@@ -94,12 +96,12 @@ fun LatencyProfileSelector(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Tune,
-                        contentDescription = "Latency Settings",
+                        contentDescription = stringResource(R.string.latency_settings_cd),
                         tint = CyanAccent,
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = "LATENCY / JITTER BUFFER",
+                        text = stringResource(R.string.latency_jitter_buffer_title),
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 1.2.sp
@@ -170,14 +172,18 @@ fun LatencyProfileSelector(
                             .background(getProfileAccentColor(selectedProfile), CircleShape)
                     )
                     Text(
-                        text = selectedProfile.subtitle,
+                        text = stringResource(selectedProfile.subtitleRes),
                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                         color = Color(0xFFE2E8F0)
                     )
                 }
 
                 Text(
-                    text = "Target Latency: ${selectedProfile.latencyRangeString} (${selectedProfile.targetLatencyMs.toInt()} ms nominal)",
+                    text = stringResource(
+                        R.string.latency_target_readout,
+                        selectedProfile.latencyRangeString,
+                        selectedProfile.targetLatencyMs.toInt()
+                    ),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontFamily = FontFamily.Monospace,
                         fontSize = 10.sp
@@ -248,7 +254,7 @@ private fun LatencySegmentItem(
                     modifier = Modifier.size(13.dp)
                 )
                 Text(
-                    text = profile.displayName,
+                    text = stringResource(profile.displayNameRes),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                     ),

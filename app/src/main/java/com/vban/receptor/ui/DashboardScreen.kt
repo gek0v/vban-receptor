@@ -65,11 +65,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vban.receptor.R
 import com.vban.receptor.audio.AudioDevice
 import com.vban.receptor.native.NativeTelemetry
 import com.vban.receptor.native.NativeVbanEngine
@@ -82,6 +84,7 @@ import com.vban.receptor.ui.components.LatencyHeroDial
 import com.vban.receptor.ui.components.LatencyProfileSelector
 import com.vban.receptor.ui.components.MinimalStereoMeter
 import com.vban.receptor.ui.components.SpectrumAnalyzer
+import com.vban.receptor.ui.components.localizedFormatBadge
 import com.vban.receptor.ui.theme.DarkBorder
 import com.vban.receptor.ui.theme.DarkSurface
 import com.vban.receptor.ui.theme.DarkSurfaceVariant
@@ -163,7 +166,12 @@ fun DashboardScreen(
         }
     }
 
-    val selectedDeviceName = availableDevices.find { it.id == selectedDeviceId }?.name
+    val selectedDevice = availableDevices.find { it.id == selectedDeviceId }
+    val selectedDeviceName = if (selectedDevice != null && selectedDevice.id == 0 && selectedDevice.name == AudioDevice.SYSTEM_DEFAULT.name) {
+        stringResource(R.string.audio_device_default_output)
+    } else {
+        selectedDevice?.name
+    }
 
     val displayLatency = if (isRunning && telemetry.targetWatermarkMs > 0f) {
         telemetry.targetWatermarkMs
@@ -270,7 +278,7 @@ fun DashboardScreen(
             CollapsibleDrawer(
                 isExpanded = showAdvanced,
                 onToggle = { showAdvanced = !showAdvanced },
-                title = "HERRAMIENTAS AVANZADAS"
+                title = stringResource(R.string.advanced_tools_title)
             ) {
                 // 64-band real-time FFT Spectrum Analyzer
                 SpectrumAnalyzer(
@@ -320,7 +328,9 @@ fun DashboardScreen(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = if (isRunning) "DETENER RECEPCIÓN" else "INICIAR RECEPCIÓN",
+                    text = stringResource(
+                        if (isRunning) R.string.action_stop_reception else R.string.action_start_reception
+                    ),
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace,
                     letterSpacing = 1.2.sp,
@@ -346,10 +356,10 @@ private fun DashboardTopBar(
     val isWaiting = isRunning && totalPackets == 0L
 
     val subtitleText = when {
-        !isRunning -> "STANDBY"
-        isWaiting -> "ESPERANDO VBAN"
-        sampleRate > 0 -> "FLOAT32 ${sampleRate / 1000}K"
-        else -> "FLOAT32 48K"
+        !isRunning -> stringResource(R.string.status_standby)
+        isWaiting -> stringResource(R.string.status_waiting_vban)
+        sampleRate > 0 -> stringResource(R.string.format_float32_khz, sampleRate / 1000)
+        else -> stringResource(R.string.format_float32_48k)
     }
 
     val pillColor = when {
@@ -358,11 +368,13 @@ private fun DashboardTopBar(
         else -> TextMuted
     }
 
-    val pillText = when {
-        isLive -> "LIVE"
-        isWaiting -> "ESPERANDO"
-        else -> "STANDBY"
-    }
+    val pillText = stringResource(
+        when {
+            isLive -> R.string.pill_live
+            isWaiting -> R.string.pill_waiting
+            else -> R.string.status_standby
+        }
+    )
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -371,7 +383,7 @@ private fun DashboardTopBar(
     ) {
         Column {
             Text(
-                text = "VBAN",
+                text = stringResource(R.string.brand_vban),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Black,
                 color = TextPrimary,
@@ -440,7 +452,7 @@ private fun ActiveStreamCard(
     val effectiveStreamName = when {
         detectedStreamName.isNotBlank() -> detectedStreamName
         streamName.isNotBlank() -> streamName
-        else -> "Cualquier Flujo (Auto)"
+        else -> stringResource(R.string.stream_any_auto)
     }
     val hasSignal = isRunning && telemetry.totalPacketsReceived > 0L
 
@@ -462,17 +474,19 @@ private fun ActiveStreamCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "FLUJO ACTIVO",
+                    text = stringResource(R.string.active_stream_label),
                     style = HeroLabel,
                     color = TextMuted,
                     letterSpacing = 1.5.sp
                 )
                 Text(
-                    text = when {
-                        !isRunning -> "DETENIDO"
-                        !hasSignal -> "ESPERANDO PAQUETES"
-                        else -> "AAUDIO EXCLUSIVE"
-                    },
+                    text = stringResource(
+                        when {
+                            !isRunning -> R.string.status_stopped
+                            !hasSignal -> R.string.status_waiting_packets
+                            else -> R.string.audio_mode_aaudio_exclusive
+                        }
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
@@ -500,8 +514,13 @@ private fun ActiveStreamCard(
                     Text(
                         text = when {
                             !isRunning -> "$listenIp:$port"
-                            !hasSignal -> "$listenIp:$port · Sin señal"
-                            else -> "$listenIp:$port · ${telemetry.totalPacketsReceived} pkts"
+                            !hasSignal -> stringResource(R.string.stream_endpoint_no_signal, listenIp, port)
+                            else -> stringResource(
+                                R.string.stream_endpoint_packets,
+                                listenIp,
+                                port,
+                                telemetry.totalPacketsReceived
+                            )
                         },
                         style = MaterialTheme.typography.bodySmall,
                         fontFamily = FontFamily.Monospace,
@@ -511,9 +530,13 @@ private fun ActiveStreamCard(
 
                 Column(horizontalAlignment = Alignment.End) {
                     val formatText = when {
-                        !isRunning -> "En espera"
-                        !hasSignal -> "0 Hz · 0-bit"
-                        else -> "${telemetry.sampleRate} Hz · ${telemetry.bitDepth}-bit"
+                        !isRunning -> stringResource(R.string.status_waiting_short)
+                        !hasSignal -> stringResource(R.string.format_zero_signal)
+                        else -> stringResource(
+                            R.string.format_hz_bit,
+                            telemetry.sampleRate,
+                            telemetry.bitDepth
+                        )
                     }
                     Text(
                         text = formatText,
@@ -574,7 +597,11 @@ fun DiscoveredStreamsList(
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
-                        text = if (streams.isNotEmpty()) "FLUJOS DETECTADOS (${streams.size})" else "FLUJOS DETECTADOS",
+                        text = if (streams.isNotEmpty()) {
+                            stringResource(R.string.discovered_streams_count_title, streams.size)
+                        } else {
+                            stringResource(R.string.discovered_streams_title)
+                        },
                         style = HeroLabel,
                         color = TextMuted,
                         letterSpacing = 1.5.sp
@@ -583,7 +610,7 @@ fun DiscoveredStreamsList(
 
                 if (isScanning && streams.isEmpty()) {
                     Text(
-                        text = "Escaneando...",
+                        text = stringResource(R.string.scanning_label),
                         style = MaterialTheme.typography.labelSmall,
                         fontFamily = FontFamily.Monospace,
                         color = TextMuted
@@ -600,7 +627,9 @@ fun DiscoveredStreamsList(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = if (isScanning) "Buscando emisores VBAN en la red local..." else "Descubrimiento pausado",
+                        text = stringResource(
+                            if (isScanning) R.string.searching_vban_senders else R.string.discovery_paused
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = TextMuted
                     )
@@ -660,7 +689,7 @@ private fun DiscoveredStreamItem(
                         modifier = Modifier.size(12.dp)
                     )
                     Text(
-                        text = "${stream.sourceIp}:${stream.port} · ${stream.formatBadge}",
+                        text = "${stream.sourceIp}:${stream.port} · ${stream.localizedFormatBadge()}",
                         style = MaterialTheme.typography.labelSmall,
                         fontFamily = FontFamily.Monospace,
                         color = TextMuted
@@ -684,7 +713,7 @@ private fun DiscoveredStreamItem(
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "CONECTAR",
+                    text = stringResource(R.string.action_connect_upper),
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace,
                     fontSize = 11.sp
@@ -735,7 +764,7 @@ private fun ManualConnectionCard(
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
-                        text = "CONFIGURACIÓN MANUAL",
+                        text = stringResource(R.string.manual_config_title),
                         style = HeroLabel,
                         color = TextMuted,
                         letterSpacing = 1.5.sp
@@ -777,8 +806,8 @@ private fun ManualConnectionCard(
                         OutlinedTextField(
                             value = listenIp,
                             onValueChange = onIpChange,
-                            label = { Text("IP de escucha", fontFamily = FontFamily.Monospace) },
-                            supportingText = { Text("0.0.0.0 escucha en todas las interfaces", style = MaterialTheme.typography.labelSmall, color = TextMuted) },
+                            label = { Text(stringResource(R.string.listen_ip_label), fontFamily = FontFamily.Monospace) },
+                            supportingText = { Text(stringResource(R.string.listen_ip_supporting), style = MaterialTheme.typography.labelSmall, color = TextMuted) },
                             modifier = Modifier.weight(2f),
                             singleLine = true,
                             colors = OutlinedTextFieldDefaults.colors(
@@ -797,7 +826,7 @@ private fun ManualConnectionCard(
                         OutlinedTextField(
                             value = portText,
                             onValueChange = onPortChange,
-                            label = { Text("Puerto", fontFamily = FontFamily.Monospace) },
+                            label = { Text(stringResource(R.string.port_label), fontFamily = FontFamily.Monospace) },
                             modifier = Modifier.weight(1f),
                             singleLine = true,
                             colors = OutlinedTextFieldDefaults.colors(
@@ -819,7 +848,7 @@ private fun ManualConnectionCard(
                         FilterChip(
                             selected = listenIp == "0.0.0.0",
                             onClick = { onIpChange("0.0.0.0") },
-                            label = { Text("Unicast (0.0.0.0)", fontFamily = FontFamily.Monospace, fontSize = 11.sp) },
+                            label = { Text(stringResource(R.string.preset_unicast), fontFamily = FontFamily.Monospace, fontSize = 11.sp) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = TextPrimary,
                                 selectedLabelColor = OledBlack,
@@ -831,7 +860,7 @@ private fun ManualConnectionCard(
                         FilterChip(
                             selected = listenIp == "239.255.0.1",
                             onClick = { onIpChange("239.255.0.1") },
-                            label = { Text("Multicast (239.255.0.1)", fontFamily = FontFamily.Monospace, fontSize = 11.sp) },
+                            label = { Text(stringResource(R.string.preset_multicast), fontFamily = FontFamily.Monospace, fontSize = 11.sp) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = TextPrimary,
                                 selectedLabelColor = OledBlack,
@@ -846,11 +875,15 @@ private fun ManualConnectionCard(
                     OutlinedTextField(
                         value = streamName,
                         onValueChange = onStreamNameChange,
-                        label = { Text("Nombre del Flujo (Vacío = Aceptar Todo)", fontFamily = FontFamily.Monospace) },
-                        placeholder = { Text("Cualquiera (Modo Promiscuo)", fontFamily = FontFamily.Monospace, color = TextMuted) },
+                        label = { Text(stringResource(R.string.stream_name_label), fontFamily = FontFamily.Monospace) },
+                        placeholder = { Text(stringResource(R.string.stream_name_placeholder), fontFamily = FontFamily.Monospace, color = TextMuted) },
                         supportingText = {
                             Text(
-                                text = if (streamName.isBlank()) "Modo Promiscuo activo: aceptará cualquier flujo desde Voicemeeter" else "Filtrando por: $streamName",
+                                text = if (streamName.isBlank()) {
+                                    stringResource(R.string.stream_name_supporting_promiscuous)
+                                } else {
+                                    stringResource(R.string.stream_name_supporting_filtered, streamName)
+                                },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (streamName.isBlank()) LiveGreen else TextMuted
                             )
@@ -910,21 +943,25 @@ fun DeviceIpBanner(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "IP LOCAL DE ESTE DISPOSITIVO",
+                    text = stringResource(R.string.device_local_ip_title),
                     style = HeroLabel,
                     color = TextMuted,
                     letterSpacing = 1.2.sp
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = if (localIp != "0.0.0.0") "$localIp:$port" else "0.0.0.0:$port (Conectando a Wi-Fi)",
+                    text = if (localIp != "0.0.0.0") {
+                        "$localIp:$port"
+                    } else {
+                        stringResource(R.string.device_ip_connecting_wifi, port)
+                    },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace,
                     color = if (localIp != "0.0.0.0") TextPrimary else TextMuted
                 )
                 Text(
-                    text = "Configura esta IP en 'IP Address To' de Voicemeeter en tu PC",
+                    text = stringResource(R.string.device_ip_voicemeeter_hint),
                     style = MaterialTheme.typography.labelSmall,
                     color = TextSecondary
                 )
@@ -942,12 +979,12 @@ fun DeviceIpBanner(
                 ) {
                     Icon(
                         imageVector = if (copied) Icons.Default.Check else Icons.Default.ContentCopy,
-                        contentDescription = "Copiar IP",
+                        contentDescription = stringResource(R.string.copy_ip_cd),
                         tint = if (copied) LiveGreen else TextSecondary,
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
-                        text = if (copied) "COPIADO" else "COPIAR",
+                        text = stringResource(if (copied) R.string.copied_upper else R.string.copy_upper),
                         style = MaterialTheme.typography.labelSmall,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,

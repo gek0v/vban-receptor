@@ -8,6 +8,8 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import androidx.annotation.StringRes
+import com.vban.receptor.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,6 +54,18 @@ data class AudioDevice(
     val supportedChannelCounts: List<Int> = emptyList(),
     val rawDeviceInfo: AudioDeviceInfo? = null
 ) {
+    @get:StringRes
+    val displaySubtitleResId: Int
+        get() = when {
+            id == 0 -> R.string.device_subtitle_default
+            isBitPerfectCapable -> R.string.device_subtitle_bit_perfect
+            isUsb -> R.string.device_subtitle_usb
+            category == AudioDeviceCategory.WIRED_ANALOG -> R.string.device_subtitle_wired
+            category == AudioDeviceCategory.BLUETOOTH -> R.string.device_subtitle_bluetooth
+            category == AudioDeviceCategory.BUILTIN_SPEAKER -> R.string.device_subtitle_speaker
+            else -> R.string.device_subtitle_other
+        }
+
     /**
      * User-facing label summarizing device type and status.
      */
@@ -78,6 +92,10 @@ data class AudioDevice(
             isUsb = false,
             isBitPerfectCapable = false
         )
+
+        fun systemDefault(context: Context): AudioDevice = SYSTEM_DEFAULT.copy(
+            name = context.getString(R.string.audio_device_default_output)
+        )
     }
 }
 
@@ -100,10 +118,10 @@ class AudioDeviceManager(
     private val mainHandler = Handler(Looper.getMainLooper())
     private val isMonitoring = AtomicBoolean(false)
 
-    private val _availableDevices = MutableStateFlow<List<AudioDevice>>(listOf(AudioDevice.SYSTEM_DEFAULT))
+    private val _availableDevices = MutableStateFlow<List<AudioDevice>>(listOf(AudioDevice.systemDefault(context)))
     val availableDevices: StateFlow<List<AudioDevice>> = _availableDevices.asStateFlow()
 
-    private val _selectedDevice = MutableStateFlow(AudioDevice.SYSTEM_DEFAULT)
+    private val _selectedDevice = MutableStateFlow(AudioDevice.systemDefault(context))
     val selectedDevice: StateFlow<AudioDevice> = _selectedDevice.asStateFlow()
 
     /**
@@ -126,7 +144,7 @@ class AudioDeviceManager(
                 refreshDevices(autoSelectNewUsb = false)
                 if (currentWasRemoved) {
                     Log.w(TAG, "Active audio device (ID ${current.id}: ${current.name}) was removed. Falling back to default.")
-                    selectDevice(AudioDevice.SYSTEM_DEFAULT)
+                    selectDevice(AudioDevice.systemDefault(context))
                 }
             }
         }
@@ -167,7 +185,7 @@ class AudioDeviceManager(
         val mappedDevices = mutableListOf<AudioDevice>()
 
         // Always include System Default routing as first option
-        mappedDevices.add(AudioDevice.SYSTEM_DEFAULT)
+        mappedDevices.add(AudioDevice.systemDefault(context))
 
         for (device in rawDevices) {
             if (!device.isSink) continue
@@ -273,12 +291,12 @@ class AudioDeviceManager(
             return productName
         }
         return when (category) {
-            AudioDeviceCategory.USB_DAC -> "USB DAC (${device.id})"
-            AudioDeviceCategory.WIRED_ANALOG -> "Wired Headphones (3.5mm)"
-            AudioDeviceCategory.BLUETOOTH -> "Bluetooth Audio Device"
-            AudioDeviceCategory.BUILTIN_SPEAKER -> "Internal Speaker"
-            AudioDeviceCategory.DIGITAL_OUTPUT -> "Digital Line / HDMI Output"
-            AudioDeviceCategory.OTHER -> "Audio Device (${device.id})"
+            AudioDeviceCategory.USB_DAC -> context.getString(R.string.audio_device_usb_dac, device.id)
+            AudioDeviceCategory.WIRED_ANALOG -> context.getString(R.string.audio_device_wired_headphones)
+            AudioDeviceCategory.BLUETOOTH -> context.getString(R.string.audio_device_bluetooth)
+            AudioDeviceCategory.BUILTIN_SPEAKER -> context.getString(R.string.audio_device_builtin_speaker)
+            AudioDeviceCategory.DIGITAL_OUTPUT -> context.getString(R.string.audio_device_digital_output)
+            AudioDeviceCategory.OTHER -> context.getString(R.string.audio_device_generic, device.id)
         }
     }
 
